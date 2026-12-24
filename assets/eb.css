@@ -534,3 +534,7 @@ tr:last-child td{border-bottom:0}
 .gst{font:500 .55em/1 var(--f-body);letter-spacing:0;margin-left:4px;color:var(--ink-3)}
 .plan.pick .gst{color:#c4d3da}
 .singles .gst,.regs .gst{font-size:.8em}
+.claim-rules{list-style:none;padding:0;margin:var(--s5) 0 0;display:grid;gap:8px}
+.claim-rules li{font-size:15px;color:var(--ink-2);padding-left:18px;position:relative}
+.claim-rules li::before{content:"";position:absolute;left:0;top:.6em;width:7px;height:7px;border-radius:50%;background:var(--orange)}
+.fine-note{font-size:13.5px;color:var(--ink-3);margin-top:12px}

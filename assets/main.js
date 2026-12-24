@@ -20,7 +20,7 @@
       e.preventDefault();
       var get = function (id) { var el = document.getElementById(id); return el ? el.value.trim() : ''; };
       var lines = [
-        'Hello ExportBandhu, I want help with export registrations.',
+        'Hello ExportBandhu, I want help with export registrations or refunds.',
         'Name: ' + get('f-name'),
         'Business: ' + get('f-business'),
         'City and state: ' + get('f-city'),
