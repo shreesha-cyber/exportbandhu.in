@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://exportbandhu.in/sitemap.xml
