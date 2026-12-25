@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Freight cost calculator (indicative) | ExportBandhu</title>
+<meta name="description" content="Estimate export freight cost per kg: product, quantity, origin and destination. Indicative ranges only; exact quote from a freight forwarder.">
+<style>
+:root{--navy:#0c2230;--teal:#0b5d66;--orange:#f2893a;--cream:#fff8f0;--ink:#17303d}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--ink);background:var(--cream)}
+header{background:var(--navy);color:#fff;padding:18px 20px}header b{font-size:22px}header span{opacity:.85}
+main{max-width:920px;margin:0 auto;padding:24px 18px 60px}h1{color:var(--navy);font-size:32px;line-height:1.15}
+.card{background:#fff;border:1px solid #e5d9c8;border-radius:16px;padding:20px;margin:18px 0;box-shadow:0 4px 18px rgba(12,34,48,.06)}
+label{display:block;font-weight:650;margin:14px 0 6px}input,select{width:100%;padding:12px;border:1px solid #c9d4d8;border-radius:10px;font-size:16px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:0 18px}@media(max-width:640px){.grid{grid-template-columns:1fr}}
+button{background:var(--orange);color:#241203;border:0;border-radius:12px;padding:14px 20px;font-size:17px;font-weight:750;cursor:pointer;width:100%;margin-top:20px}
+.result{display:none}.big{font-size:30px;font-weight:800;color:var(--teal)}table{width:100%;border-collapse:collapse;margin:12px 0}
+td,th{padding:10px 8px;border-bottom:1px solid #eee;text-align:left}td:last-child,th:last-child{text-align:right}
+.note{background:#fff3e2;border-left:5px solid var(--orange);padding:12px 14px;border-radius:8px}
+a.btn{display:inline-block;background:var(--teal);color:#fff;text-decoration:none;padding:13px 18px;border-radius:12px;font-weight:700;margin-top:14px}
+small{color:#5a6d76}.flag{display:inline-block;background:#e8f3f3;color:var(--teal);border-radius:999px;padding:4px 10px;font-weight:650;margin:3px 4px 3px 0}
+</style></head><body>
+<header><b>ExportBandhu</b> <span>· Freight calculator prototype</span></header>
+<main>
+<h1>What will freight cost?</h1>
+<p>Enter product, quantity, origin and destination. You get an <b>indicative range</b> and freight per kg, so you can price before you promise. Exact bookable quote always comes from a freight forwarder for your sailing date.</p>
+<div class="card">
+<div class="grid">
+<div><label>Product</label><select id="product">
+<option value="tomato">Fresh tomatoes (HS 0702) — reefer</option>
+<option value="onion">Onions (HS 0703) — reefer/ventilated</option>
+<option value="garment">Garments (HS 61/62) — dry</option>
+<option value="rice">Rice (HS 1006) — dry</option>
+<option value="spices">Spices (HS 09) — dry</option>
+<option value="engineering">Engineering goods (HS 84/85) — dry</option>
+<option value="other">Other / not sure</option></select></div>
+<div><label>Quantity (kg)</label><input id="qty" type="number" value="25000" min="1"></div>
+<div><label>Pickup city</label><input id="pickup" value="Nagpur"></div>
+<div><label>Origin port</label><select id="origin">
+<option>Nhava Sheva (Mumbai)</option><option>Mundra</option><option>Chennai</option><option>Kolkata</option><option>Visakhapatnam</option></select></div>
+<div><label>Destination</label><select id="dest">
+<option value="jebelali">Jebel Ali, Dubai (UAE)</option><option value="singapore">Singapore</option>
+<option value="rotterdam">Rotterdam (Netherlands)</option><option value="newyork">New York (USA)</option>
+<option value="london">London Gateway (UK)</option></select></div>
+<div><label>Your product cost (₹ per kg, optional)</label><input id="cost" type="number" value="30" min="0"></div>
+</div>
+<button onclick="calc()">Estimate freight</button>
+<p><small>Rates are indicative ranges checked December 2026 and move weekly. Gulf lanes are volatile in 2026. This tool does not book space and is not a quotation.</small></p>
+</div>
+<div class="card result" id="result"></div>
+<div class="card"><h2>How to use this number</h2>
+<p>1. Take freight per kg. 2. Add product cost, packing, wastage and margin. 3. Quote buyer with Incoterm and port, e.g. “CIF Jebel Ali, valid 7 days”. 4. Before confirming, get written quotes from 3 freight forwarders for your exact ready date.</p>
+<p class="note"><b>Golden rule:</b> first freight quote, then buyer price. Reverse order is how first shipments lose money.</p></div>
+</main>
+<script>
+const lanes={jebelali:{name:"Jebel Ali, Dubai",dry:[2500,8500],reefer:[3500,9500],days:"4–9 days"},
+singapore:{name:"Singapore",dry:[900,2200],reefer:[1600,3200],days:"6–10 days"},
+rotterdam:{name:"Rotterdam",dry:[1800,4200],reefer:[3200,6500],days:"24–35 days"},
+newyork:{name:"New York",dry:[2600,5800],reefer:[4500,9000],days:"30–45 days"},
+london:{name:"London Gateway",dry:[1900,4500],reefer:[3400,7000],days:"25–38 days"}};
+const prods={tomato:{reefer:true,cap:25000,flags:["Reefer container","Phytosanitary certificate","APEDA RCMC","Cold chain"]},
+onion:{reefer:true,cap:26000,flags:["Reefer/ventilated","Phytosanitary certificate","APEDA RCMC"]},
+garment:{reefer:false,cap:18000,flags:["Dry container","RoSCTL, not RoDTEP"]},
+rice:{reefer:false,cap:26000,flags:["Dry container","Check export policy for rice variety"]},
+spices:{reefer:false,cap:22000,flags:["Dry container","Spices Board RCMC"]},
+engineering:{reefer:false,cap:24000,flags:["Dry container","Check buyer country standards"]},
+other:{reefer:false,cap:22000,flags:["Confirm HS code first"]}};
+const fmt=n=>"₹"+Math.round(n).toLocaleString("en-IN");
+function calc(){
+ const p=prods[document.getElementById('product').value];
+ const qty=Math.max(1,+document.getElementById('qty').value||0);
+ const lane=lanes[document.getElementById('dest').value];
+ const origin=document.getElementById('origin').value;
+ const pickup=document.getElementById('pickup').value||"your city";
+ const cost=+document.getElementById('cost').value||0;
+ const boxes=Math.max(1,Math.ceil(qty/p.cap));
+ const usd=p.reefer?lane.reefer:lane.dry;
+ const fx=90;
+ const ocean=[usd[0]*boxes*fx,usd[1]*boxes*fx];
+ const originCharges=[65000*boxes,120000*boxes]; // trucking, THC, CHA, BL, docs, reefer plug-in indicative
+ const total=[ocean[0]+originCharges[0],ocean[1]+originCharges[1]];
+ const perkg=[total[0]/qty,total[1]/qty];
+ const cif=[cost+perkg[0],cost+perkg[1]];
+ const boxName=(p.reefer?"40ft reefer":"40ft dry")+" × "+boxes;
+ const msg=encodeURIComponent("Hello ExportBandhu, I used the freight calculator. Product: "+document.getElementById('product').selectedOptions[0].text+", quantity "+qty+" kg, pickup "+pickup+", via "+origin+" to "+lane.name+". Please help me get exact forwarder quotes and check my export registrations.");
+ document.getElementById('result').style.display='block';
+ document.getElementById('result').innerHTML=
+ "<h2>Indicative estimate</h2>"+
+ p.flags.map(f=>'<span class="flag">'+f+'</span>').join('')+
+ "<p>Equipment: <b>"+boxName+"</b> · Transit: <b>"+lane.days+"</b> · Route: "+pickup+" → "+origin+" → "+lane.name+"</p>"+
+ "<table><tr><th>Block</th><th>Indicative range</th></tr>"+
+ "<tr><td>Origin charges (trucking, THC, customs broker, BL, documents"+(p.reefer?", reefer plug-in":"")+")</td><td>"+fmt(originCharges[0])+" – "+fmt(originCharges[1])+"</td></tr>"+
+ "<tr><td>Ocean freight ($"+usd[0].toLocaleString()+"–$"+usd[1].toLocaleString()+" per container)</td><td>"+fmt(ocean[0])+" – "+fmt(ocean[1])+"</td></tr>"+
+ "<tr><td><b>Total to destination port</b></td><td><b>"+fmt(total[0])+" – "+fmt(total[1])+"</b></td></tr></table>"+
+ "<p>Freight per kg</p><p class='big'>"+fmt(perkg[0])+" – "+fmt(perkg[1])+" / kg</p>"+
+ (cost?"<p>With your product cost of "+fmt(cost)+"/kg, break-even before packing, wastage and margin: <b>"+fmt(cif[0])+" – "+fmt(cif[1])+" / kg CIF "+lane.name+"</b>.</p>":"")+
+ "<p class='note'>Range is wide because spot freight moves weekly. Narrow it with 3 written forwarder quotes for your ready date. Destination charges and import duty are extra unless you sell DDP.</p>"+
+ "<a class='btn' target='_blank' rel='noopener' href='https://wa.me/919264440314?text="+msg+"'>Get exact quotes on WhatsApp</a>";
+ document.getElementById('result').scrollIntoView({behavior:'smooth'});
+}
+</script></body></html>
