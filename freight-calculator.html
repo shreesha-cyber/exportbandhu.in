@@ -45,6 +45,31 @@ small{color:#5a6d76}.flag{display:inline-block;background:#e8f3f3;color:var(--te
 <p><small>Rates are indicative ranges checked December 2026 and move weekly. Gulf lanes are volatile in 2026. This tool does not book space and is not a quotation.</small></p>
 </div>
 <div class="card result" id="result"></div>
+<div class="card" id="insurance"><h2>Marine insurance calculator</h2>
+<p>Cargo insurance is usually charged as a small percentage of insured value. Insured value is normally <b>CIF value + 10%</b> (expected profit). Cover types: <b>ICC (A)</b> widest, all-risks type; <b>ICC (B)</b> named perils; <b>ICC (C)</b> only major accidents like fire, sinking, collision. Perishables like tomatoes need reefer breakdown / temperature cover added, otherwise spoilage may not be covered.</p>
+<div class="grid">
+<div><label>Cargo value CIF (₹)</label><input id="ival" type="number" value="2500000" min="0"></div>
+<div><label>Cover type</label><select id="icover"><option value="a">ICC (A) — widest</option><option value="b">ICC (B) — named perils</option><option value="c">ICC (C) — major accidents only</option></select></div>
+<div><label>Cargo nature</label><select id="inature"><option value="general">General goods</option><option value="perishable">Perishable / reefer (tomatoes, fruits)</option><option value="fragile">Fragile / breakable</option><option value="bulk">Bulk commodity</option></select></div>
+<div><label>Route risk</label><select id="iroute"><option value="gulf">India → Gulf (UAE/Oman)</option><option value="asia">India → Asia</option><option value="europe">India → Europe/UK</option><option value="usa">India → USA</option></select></div>
+</div>
+<button onclick="icalc()">Estimate insurance premium</button>
+<div id="iresult" style="margin-top:16px"></div>
+<p><small>Indicative premium ranges only, December 2026. Actual premium depends on insurer, packing, vessel, claims history and exact clauses. War/strike cover may be extra on some routes. This tool does not sell insurance.</small></p>
+</div>
+<script>
+function icalc(){
+ var val=Math.max(0,+document.getElementById('ival').value||0);
+ var insured=val*1.10;
+ var base={a:[0.10,0.25],b:[0.07,0.15],c:[0.04,0.10]}[document.getElementById('icover').value];
+ var mult={general:1,perishable:1.8,fragile:1.5,bulk:0.8}[document.getElementById('inature').value];
+ var rmult={gulf:1.2,asia:1,europe:1.1,usa:1.15}[document.getElementById('iroute').value];
+ var lo=insured*base[0]/100*mult*rmult, hi=insured*base[1]/100*mult*rmult;
+ var minPremium=500; lo=Math.max(lo,minPremium); hi=Math.max(hi,minPremium);
+ var f=function(n){return "₹"+Math.round(n).toLocaleString("en-IN")};
+ document.getElementById('iresult').innerHTML="<p>Insured value (CIF + 10%): <b>"+f(insured)+"</b></p><p>Indicative premium</p><p class='big'>"+f(lo)+" – "+f(hi)+"</p><p>That is roughly <b>"+f(lo/Math.max(1,val)*1000)+" – "+f(hi/Math.max(1,val)*1000)+"</b> per ₹1,000 of cargo value. Minimum premium around ₹500 usually applies.</p><p class='note'>Under CIF, seller buys insurance for buyer. Under FOB/CFR, buyer arranges it. For tomatoes, confirm reefer machinery breakdown and temperature variation clauses in writing before shipment.</p>";
+}
+</script>
 <div class="card"><h2>How to use this number</h2>
 <p>1. Take freight per kg. 2. Add product cost, packing, wastage and margin. 3. Quote buyer with Incoterm and port, e.g. “CIF Jebel Ali, valid 7 days”. 4. Before confirming, get written quotes from 3 freight forwarders for your exact ready date.</p>
 <p class="note"><b>Golden rule:</b> first freight quote, then buyer price. Reverse order is how first shipments lose money.</p></div>
