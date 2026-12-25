@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Market Quest — find your export market | ExportBandhu</title>
+<meta name="description" content="Pick a product and play through demand, competition, duty gates and landed cost to find your export market.">
+<style>
+:root{--navy:#0c2230;--teal:#0b5d66;--orange:#f2893a;--cream:#fff8f0;--ink:#17303d;--green:#1d8a4e;--amber:#c47b12;--red:#b3261e}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--ink);background:var(--cream)}
+header{background:var(--navy);color:#fff;padding:18px 20px}header b{font-size:22px}
+main{max-width:920px;margin:0 auto;padding:24px 18px 60px}h1{color:var(--navy);font-size:34px;line-height:1.1}
+.card{background:#fff;border:1px solid #e5d9c8;border-radius:16px;padding:20px;margin:18px 0;box-shadow:0 4px 18px rgba(12,34,48,.06)}
+label{display:block;font-weight:650;margin:14px 0 6px}input,select{width:100%;padding:12px;border:1px solid #c9d4d8;border-radius:10px;font-size:16px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:0 18px}@media(max-width:640px){.grid{grid-template-columns:1fr}}
+button{background:var(--orange);color:#241203;border:0;border-radius:12px;padding:14px 20px;font-size:17px;font-weight:750;cursor:pointer;width:100%;margin-top:20px}
+.level{display:none}.level.on{display:block;animation:pop .35s ease}@keyframes pop{from{opacity:0;transform:translateY(10px)}to{opacity:1}}
+.badge{display:inline-block;background:var(--teal);color:#fff;border-radius:999px;padding:5px 12px;font-weight:700;font-size:13px}
+.bar{height:22px;background:#eee;border-radius:999px;overflow:hidden;margin:6px 0 14px}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--teal),var(--orange));border-radius:999px;transition:width .8s}
+.big{font-size:30px;font-weight:800;color:var(--teal)} .gate{border-left:5px solid var(--orange);background:#fff3e2;padding:12px 14px;border-radius:8px;margin:10px 0}
+.verdict{font-size:24px;font-weight:800}.g{color:var(--green)}.a{color:var(--amber)}.r{color:var(--red)}
+a.btn{display:inline-block;background:var(--teal);color:#fff;text-decoration:none;padding:13px 18px;border-radius:12px;font-weight:700;margin-top:14px}
+small{color:#5a6d76}.score{font-size:44px;font-weight:900;color:var(--navy)}
+</style></head><body>
+<header><b>ExportBandhu</b> · Market Quest</header>
+<main>
+<h1>Find your export market. Play, don't read tables.</h1>
+<p>Pick your product. We take you through demand, rivals, duty gates and money — in 2 minutes.</p>
+<div class="card">
+<div class="grid">
+<div><label>Your product</label><select id="product">
+<option value="tomato">Fresh tomatoes (HS 0702)</option><option value="onion">Onions (HS 0703)</option>
+<option value="garment">Garments (HS 61/62)</option><option value="rice">Rice (HS 1006)</option>
+<option value="spices">Spices (HS 09)</option><option value="engineering">Engineering goods (HS 84/85)</option></select></div>
+<div><label>Your cost (₹ per kg)</label><input id="cost" type="number" value="30" min="0"></div>
+</div>
+<button onclick="start()">Start the quest</button>
+<p><small>Prototype with illustrative sample figures to show the journey. Live version will use UN Comtrade and Market Access Map data with source and year shown on every screen.</small></p>
+</div>
+<div id="quest"></div>
+</main>
+<script>
+const D={
+tomato:{name:"Fresh tomatoes",market:"UAE",size:"₹1,900 crore",growth:"+9% a year",rivals:[["Jordan",28],["Netherlands",18],["India",4]],duty:"0% under India-UAE CEPA (origin proof needed)",gates:["Phytosanitary certificate","APEDA registration","Reefer cold chain, 8–12°C","Pesticide residue limits"],freight:[15,39],price:95,docs:"IEC · GST + LUT · AD code · APEDA RCMC"},
+onion:{name:"Onions",market:"Bangladesh & UAE",size:"₹4,600 crore",growth:"+6% a year",rivals:[["India",34],["China",22],["Netherlands",15]],duty:"Low, but export policy changes with domestic prices — check before quoting",gates:["Export policy / MEP check","Phytosanitary certificate","APEDA registration"],freight:[8,20],price:55,docs:"IEC · GST + LUT · AD code · APEDA RCMC"},
+garment:{name:"Garments",market:"UK & USA",size:"₹3.2 lakh crore",growth:"+5% a year",rivals:[["China",31],["Bangladesh",12],["India",6]],duty:"UK 0% under CETA; USA normal duty applies",gates:["Rules of origin — fabric source matters","Buyer compliance audits","Labelling rules"],freight:[25,60],price:650,docs:"IEC · GST + LUT · AD code · AEPC RCMC"},
+rice:{name:"Rice",market:"Saudi Arabia & Iraq",size:"₹2.8 lakh crore",growth:"+4% a year",rivals:[["India",38],["Thailand",24],["Pakistan",14]],duty:"Low; variety-wise export policy is the real gate",gates:["Variety export policy check","FSSAI / quality specs","APEDA registration"],freight:[6,14],price:85,docs:"IEC · GST + LUT · AD code · APEDA RCMC"},
+spices:{name:"Spices",market:"USA & China",size:"₹1.5 lakh crore",growth:"+8% a year",rivals:[["India",42],["Vietnam",18],["China",12]],duty:"Low in most markets; standards are the gate",gates:["Spices Board registration","Residue / ETO testing","FDA facility registration for USA"],freight:[20,45],price:420,docs:"IEC · GST + LUT · AD code · Spices Board RCMC"},
+engineering:{name:"Engineering goods",market:"USA & Germany",size:"₹18 lakh crore",growth:"+7% a year",rivals:[["China",35],["Germany",14],["India",3]],duty:"Product-specific; FTA benefit in UK/UAE/Australia",gates:["Buyer country standards (CE/UL)","Testing and certification","Warranty / service expectations"],freight:[30,80],price:900,docs:"IEC · GST + LUT · AD code · EEPC RCMC"}};
+let step=0,cur=null,cost=0;
+function start(){cur=D[document.getElementById('product').value];cost=+document.getElementById('cost').value||0;step=0;render();}
+function next(){step++;render();window.scrollTo({top:document.body.scrollHeight,behavior:'smooth'});}
+function render(){
+ const q=document.getElementById('quest');let h="";
+ const lv=(n,title,body)=>'<div class="card level '+(step>=n?'on':'')+'"><span class="badge">Level '+(n+1)+'</span><h2>'+title+'</h2>'+body+(step===n&&n<4?'<button onclick="next()">Next level</button>':'')+'</div>';
+ h+=lv(0,"Where is the hunger?","<p><b>"+cur.market+"</b> imports about <span class='big'>"+cur.size+"</span> of "+cur.name.toLowerCase()+" a year, growing <b>"+cur.growth+"</b>.</p><p>Big market + growth = buyers are looking for suppliers.</p>");
+ let rivals=cur.rivals.map(r=>"<p><b>"+r[0]+"</b> — "+r[1]+"% share</p><div class='bar'><i style='width:"+r[1]*2.2+"%'></i></div>").join("");
+ const india=cur.rivals.find(r=>r[0]==="India");
+ h+=lv(1,"Who is already feeding them?",rivals+"<p>India's score today: <b>"+(india?india[1]:0)+"%</b>. "+((india&&india[1]<10)?"Low share in a big market means room to grow — if your price and papers are right.":"India is already strong here — you win on quality, packing and reliability.")+"</p>");
+ h+=lv(2,"Gates you must unlock","<p><b>Duty:</b> "+cur.duty+"</p>"+cur.gates.map(g=>"<div class='gate'>🔒 "+g+"</div>").join("")+"<p>None of these are impossible. All of them must be ready <i>before</i> shipment, not after.</p>");
+ const landed=[cost+cur.freight[0],cost+cur.freight[1]];
+ const margin=[cur.price-landed[1],cur.price-landed[0]];
+ const verdict=margin[0]>0?["g","GREEN — money works even at high freight"]:margin[1]>0?["a","AMBER — works only if freight is negotiated well"]:["r","RED — do not quote yet, rework cost or market"];
+ h+=lv(3,"Can you make money?","<p>Your cost ₹"+cost+"/kg + freight ₹"+cur.freight[0]+"–"+cur.freight[1]+"/kg = landed <b>₹"+landed[0]+"–"+landed[1]+"/kg</b>.</p><p>Market price indicator: <b>₹"+cur.price+"/kg</b>.</p><p class='verdict "+verdict[0]+"'>"+verdict[1]+"</p><p>Before packing, wastage, insurance and margin. Exact freight from our <a href='freight-calculator.html'>freight calculator</a>.</p>");
+ const msg=encodeURIComponent("Hello ExportBandhu, I played Market Quest for "+cur.name+" to "+cur.market+". My cost is ₹"+cost+"/kg. Please check my export registrations: "+cur.docs);
+ h+=lv(4,"Your export file","<p class='score'>Quest complete</p><p>Registrations to be ready: <b>"+cur.docs+"</b></p><p>Next 3 steps: 1) confirm HS code and duty, 2) get 3 freight quotes, 3) complete registrations before accepting an order.</p><a class='btn' target='_blank' rel='noopener' href='https://wa.me/919264440314?text="+msg+"'>Start my export file on WhatsApp</a>");
+ q.innerHTML=h;
+}
+</script></body></html>
